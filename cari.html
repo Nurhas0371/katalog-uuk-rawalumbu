@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf4">
+<title>Hasil Pencarian | Katalog Digital UUK Rawalumbu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fffaf4;color:#26354a;font-family:Arial,Helvetica,sans-serif}
+header{background:#17365f;color:#fff;padding:24px 16px;text-align:center}header h1{margin:0 0 7px;font-size:clamp(22px,5vw,30px)}header p{margin:0;color:#e7edf5}
+main{max-width:760px;margin:0 auto;padding:22px 16px 42px}
+form{display:flex;gap:8px;margin-bottom:18px}input{flex:1;min-width:0;padding:14px 16px;border:1px solid #d8dce3;border-radius:14px;font-size:16px;color:#17365f;background:#fff}
+button{border:0;border-radius:14px;padding:0 18px;background:#e8a12a;color:#17365f;font-weight:700;font-size:15px}
+#summary{font-size:14px;color:#657184;margin:12px 2px}
+.result{display:block;text-decoration:none;color:#26354a;background:#fff;border:1px solid #eadfce;border-radius:15px;padding:16px;margin:10px 0;box-shadow:0 3px 12px #24364b0c}
+.result strong{display:block;color:#17365f;font-size:17px;margin-bottom:5px}.result .biz{font-size:13px;color:#657184;margin-bottom:7px}.tag{display:inline-block;font-size:11px;background:#f4eee4;color:#73521b;padding:4px 8px;border-radius:20px;margin-bottom:7px}
+.empty{background:#fff;border:1px dashed #d9cdbb;border-radius:15px;padding:22px;text-align:center;color:#657184}
+.back{display:inline-block;color:#17365f;text-decoration:none;font-weight:700;margin-bottom:14px}
+</style></head>
+<body>
+<header><h1>Pencarian Katalog UUK</h1><p>Temukan usaha atau produk yang Ibu cari</p></header>
+<main>
+<a class="back" href="./">← Kembali ke Beranda</a>
+<form id="searchForm"><input id="q" type="search" placeholder="Contoh: pempek, dimsum, terapi..." aria-label="Cari usaha atau produk"><button type="submit">Cari</button></form>
+<div id="summary" aria-live="polite"></div><section id="results"></section>
+</main>
+<script>
+const catalog=[{"biz":"Gembul Segar Mas Jo","url":"Gembul_Segar_Mas_Jo.html","cat":"Makanan & Minuman","items":["Pisang Goreng Mentega","Macaroni Schotel","Mac N Cheese","Pempek Ikan Tenggiri"]},{"biz":"Frozen Ibun Qisy","url":"Frozen_Ibun_Qisy.html","cat":"Makanan & Minuman","items":["Dimsum Ayam Nori Premium","Dimsum Ayam Original","Gyoza Ayam Sayur","Onigiri","Hampers Frozen Foods"]},{"biz":"Frozen Food Hj. Nur","url":"Frozen_Food_Hj_Nur.html","cat":"Makanan & Minuman","items":["Pempek Tenggiri","Tekwan Tenggiri","Sei Sapi Sambal Matah","Kebab Mini"]},{"biz":"Farhah Food","url":"Farhah_Food.html","cat":"Makanan & Minuman","items":["Kolang Kaling Telang","Bawang Goreng Bu Eki"]},{"biz":"Kala Segar","url":"Kala_Segar.html","cat":"Makanan & Minuman","items":["Minuman Rempah & Sari Buah","Lemon Sereh","Kunyit Asem","Jeruk Nipis","Nanas","Jambu","Mangga"]},{"biz":"Susu MBEK Subandono","url":"Susu_MBEK.html","cat":"Makanan & Minuman","items":["Susu MBEK","Susu Kambing Murni","Kefir Susu MBEK"]},{"biz":"AICO Psikologi","url":"AICO_Psikologi.html","cat":"Jasa","items":["Seleksi Penerimaan Siswa Baru","Recruitment Placement & Promotion","Potential Review Guru Karyawan","Tes IQ Individual","Fingerprint ALLSMART","Konseling Pendidikan Anak & Keluarga"]},{"biz":"Artha Maju Jaya","url":"Artha_Maju_Jaya.html","cat":"Jasa","items":["Jasa Pengerukan Galian & Angkut Puing Proyek","Suplai Pasir Batu Split & Batu Kali","Tanah Merah & Urugan","Semen Batu Bata Hebel & Bambu Konstruksi"]},{"biz":"Terapi Bang Mughni","url":"Terapi_Bang_Mughni.html","cat":"Jasa","items":["Pijat Vitalitas & Kebugaran","Terapi Gurah","Pelemasan Otot & Terapi Relaksasi","Konsultasi Sebelum Terapi"]}];
+const params=new URLSearchParams(location.search);
+const input=document.getElementById('q');
+const results=document.getElementById('results');
+const summary=document.getElementById('summary');
+function norm(s){return s.toLocaleLowerCase('id').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();}
+function search(){
+ const raw=input.value.trim(), q=norm(raw);
+ results.innerHTML='';
+ if(!q){summary.textContent='Ketik nama usaha atau produk, lalu tekan Cari.';return;}
+ const terms=q.split(' ').filter(Boolean), found=[];
+ catalog.forEach(b=>{
+  if(terms.every(t=>norm(b.biz+' '+b.cat).includes(t))){
+   found.push({title:b.biz,sub:b.cat+' • Katalog usaha',url:b.url});
+  }
+  b.items.forEach(item=>{
+   if(terms.every(t=>norm(item+' '+b.biz+' '+b.cat).includes(t))){
+    found.push({title:item,sub:b.biz+' • '+b.cat,url:b.url});
+   }
+  });
+ });
+ const unique=found.filter((x,i,a)=>a.findIndex(y=>y.title===x.title&&y.url===x.url)===i);
+ summary.textContent=unique.length?unique.length+' hasil ditemukan untuk “'+raw+'”.':'Tidak ditemukan hasil yang cocok untuk “'+raw+'”.';
+ if(!unique.length){results.innerHTML='<div class="empty">Coba kata kunci lain, misalnya nama usaha atau nama produk.</div>';return;}
+ unique.forEach(x=>{
+  const a=document.createElement('a');a.className='result';a.href=x.url;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent='Buka katalog';
+  const title=document.createElement('strong');title.textContent=x.title;
+  const sub=document.createElement('div');sub.className='biz';sub.textContent=x.sub;
+  a.append(tag,title,sub);results.appendChild(a);
+ });
+}
+input.value=params.get('q')||'';
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();history.replaceState(null,'','?q='+encodeURIComponent(q));search();});
+search();
+</script></body></html>
