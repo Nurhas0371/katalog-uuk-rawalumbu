@@ -36,19 +36,19 @@ function search(){
  if(!q){summary.textContent='Ketik nama usaha atau produk, lalu tekan Cari.';return;}
  const terms=q.split(' ').filter(Boolean), found=[];
  catalog.forEach(b=>{
-  if(terms.every(t=>norm(b.biz+' '+b.cat).includes(t))){
+  const businessMatch=terms.every(t=>norm(b.biz).includes(t));
+  if(businessMatch){
    found.push({title:b.biz,sub:b.cat+' • Katalog usaha',url:b.url});
+   return;
   }
   b.items.forEach(item=>{
-   if(terms.every(t=>norm(item+' '+b.biz+' '+b.cat).includes(t))){
-    found.push({title:item,sub:b.biz+' • '+b.cat,url:b.url});
-   }
+   const itemMatch=terms.every(t=>norm(item).includes(t));
+   if(itemMatch) found.push({title:item,sub:b.biz+' • '+b.cat,url:b.url});
   });
  });
- const unique=found.filter((x,i,a)=>a.findIndex(y=>y.title===x.title&&y.url===x.url)===i);
- summary.textContent=unique.length?unique.length+' hasil ditemukan untuk “'+raw+'”.':'Tidak ditemukan hasil yang cocok untuk “'+raw+'”.';
- if(!unique.length){results.innerHTML='<div class="empty">Coba kata kunci lain, misalnya nama usaha atau nama produk.</div>';return;}
- unique.forEach(x=>{
+ summary.textContent=found.length?found.length+' hasil ditemukan untuk “'+raw+'”.':'Tidak ditemukan hasil yang cocok untuk “'+raw+'”.';
+ if(!found.length){results.innerHTML='<div class="empty">Coba kata kunci lain, misalnya nama usaha atau nama produk.</div>';return;}
+ found.forEach(x=>{
   const a=document.createElement('a');a.className='result';a.href=x.url;
   const tag=document.createElement('span');tag.className='tag';tag.textContent='Buka katalog';
   const title=document.createElement('strong');title.textContent=x.title;
